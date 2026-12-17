@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="navy">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Q账房</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<svg style="display:none" aria-hidden="true">
+  <symbol id="ic-qr" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 6V3.5A1.5 1.5 0 013.5 2H6M10 2h2.5A1.5 1.5 0 0114 3.5V6M14 10v2.5a1.5 1.5 0 01-1.5 1.5H10M6 14H3.5A1.5 1.5 0 012 12.5V10"/><rect x="5" y="5" width="6" height="6" rx="1"/></symbol>
+  <symbol id="ic-rf" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M13.5 8a5.5 5.5 0 01-9.6 3.7M2.5 8a5.5 5.5 0 019.6-3.7"/><path d="M12.6 1.6v2.9H9.7M3.4 14.4v-2.9h2.9"/></symbol>
+  <symbol id="ic-x" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 4l8 8M12 4l-8 8"/></symbol>
+  <symbol id="ic-del" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2.8 4.4h10.4M6.4 4.4V2.9h3.2v1.5M4.2 4.4l.7 9.1h6.2l.7-9.1M6.6 7v4M9.4 7v4"/></symbol>
+</svg>
+<div class="win" id="win">
+  <div class="ambient" aria-hidden="true"><i class="a1"></i><i class="a2"></i><i class="a3"></i><i class="a4"></i></div>
+  <div class="tbar">
+    <span class="tb-ico">Q</span>
+    <span class="tb-name" id="tbName">Q账房 · 账号总览</span>
+    <span class="tb-sp"></span>
+    <button class="cap" data-win="min" title="最小化" aria-label="最小化"><svg viewBox="0 0 10 10"><path d="M0 5h10" stroke="currentColor" stroke-width="1"/></svg></button>
+    <button class="cap" id="btnWinMax" data-win="max" title="最大化" aria-label="最大化"><svg viewBox="0 0 10 10"><rect x=".5" y=".5" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1"/></svg></button>
+    <button class="cap close" data-win="close" title="关闭" aria-label="关闭"><svg viewBox="0 0 10 10"><path d="M0 0l10 10M10 0L0 10" stroke="currentColor" stroke-width="1.1"/></svg></button>
+  </div>
+  <div class="prog" id="prog" role="progressbar" aria-label="刷新进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+  <div class="top">
+    <div>
+      <div class="t-title">Q账房</div>
+      <div class="t-sub">多账号 Q币 · 腾讯游戏信用分 · 每日新增统计（全程本地，不联网上传）</div>
+    </div>
+    <span class="t-sp"></span>
+    <div class="actions">
+      <button class="btn btn-primary" id="btnQr"><svg><use href="#ic-qr"/></svg>扫码登录</button>
+      <button class="btn btn-ghost" id="btnRefresh"><span class="rf-ico"><svg><use href="#ic-rf"/></svg></span><span id="rfLabel">刷新全部</span></button>
+      <button class="btn btn-quiet" id="btnSet" title="设置" aria-label="设置"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="2.1"/><path d="M8 1.6l.9 1.7 1.9-.4.4 1.9 1.7.9-1 1.7 1 1.7-1.7.9-.4 1.9-1.9-.4L8 14.4l-.9-1.9-1.9.4-.4-1.9L3.1 10l1-1.7-1-1.7 1.7-.9.4-1.9 1.9.4z"/></svg>设置</button>
+    </div>
+  </div>
+
+  <div class="body" id="content">
+    <section class="kpis" id="kpis">
+      <div class="kpi"><div class="k-head"><span class="k-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 4.5h12v8H2zM2 7h12M5 10.5h2"/></svg></span>全部账号 Q币总和</div><div class="k-val"><span class="k-num num c-brand" id="kpiTotal">--</span><span class="k-unit">元</span></div><div class="k-sub" id="kpiTotalSub">加载中…</div></div>
+      <div class="kpi" style="--tint-bg:var(--success-soft);--tint-fg:var(--fg-success)"><div class="k-head"><span class="k-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M8 13V3M4.5 6.5L8 3l3.5 3.5"/></svg></span>今日 Q币新增</div><div class="k-val"><span class="k-num num c-mute" id="kpiToday">--</span><span class="k-unit">元</span></div><div class="k-sub" id="kpiTodaySub">加载中…</div></div>
+      <div class="kpi"><div class="k-head"><span class="k-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="5.5" cy="5" r="2.3"/><path d="M1.5 13.5c0-2.2 1.8-3.6 4-3.6s4 1.4 4 3.6M11 4.2a2.3 2.3 0 010 4.1M12 13.5c0-1.6-.5-2.7-1.3-3.4"/></svg></span>账号总数量</div><div class="k-val"><span class="k-num num c-brand" id="kpiAcct">0</span><span class="k-unit">个</span></div><div class="k-sub" id="kpiAcctSub">加载中…</div></div>
+      <div class="kpi"><div class="k-head"><span class="k-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M8 1.8l5.4 3.1v6.2L8 14.2 2.6 11.1V4.9zM5.4 8.2l1.7 1.7 3.4-3.4"/></svg></span>平均游戏信用分</div><div class="k-val"><span class="k-num num" id="kpiScore">--</span><span class="k-unit">分</span></div><div class="k-sub" id="kpiScoreSub">加载中…</div></div>
+    </section>
+
+    <section class="card chart" id="chartCard">
+      <div class="c-head">
+        <div class="seg" id="chartSeg" role="tablist" aria-label="图表视图">
+          <button class="on" data-mode="delta" role="tab" aria-selected="true">每日新增</button>
+          <button data-mode="total" role="tab" aria-selected="false">余额走势</button>
+        </div>
+        <span class="c-unit">单位：元</span>
+        <span class="c-readout" id="chartReadout" role="status" aria-live="polite"></span>
+        <span class="c-sp"></span>
+        <span class="chart-legend" id="chartLegend"><span><i style="background:var(--chart-up)"></i>增加</span><span><i style="background:var(--chart-down)"></i>减少</span></span>
+        <button class="btn btn-quiet btn-toggle" id="btnChart" aria-expanded="true"><span id="btnChartTxt">收起</span><svg class="chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2.5 7.5L6 4l3.5 3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+      <div class="c-collapse" id="chartCollapse"><div class="c-body" id="chartBody"><svg id="chart" width="100%" height="130" role="img" aria-label="Q币趋势图表"></svg></div></div>
+    </section>
+
+    <section class="card list" id="listCard">
+      <div class="listbar">
+        <label class="search-box">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="7.2" cy="7.2" r="4.6"/><path d="M10.8 10.8L14 14" stroke-linecap="round"/></svg>
+          <input id="searchInput" type="text" placeholder="搜索昵称 / 备注 / QQ 号…" autocomplete="off" spellcheck="false">
+          <button type="button" class="search-clear" id="searchClear" hidden aria-label="清空搜索">×</button>
+        </label>
+        <div class="filter-pills" id="filterPills" role="group" aria-label="筛选账号">
+          <button class="fp on" data-filter="all">全部 <span class="fc" id="fcAll">0</span></button>
+          <button class="fp" data-filter="issue">仅异常 <span class="fc" id="fcIssue">0</span></button>
+          <button class="fp" data-filter="white">白号 <span class="fc" id="fcWhite">0</span></button>
+          <button class="fp" data-filter="black">黑号 <span class="fc" id="fcBlack">0</span></button>
+          <button class="btn-retry-issues" id="btnRetryIssues" hidden title="只重新刷新状态异常的账号">重试异常</button>
+        </div>
+      </div>
+      <div class="listscroll" id="listScroll">
+        <div class="listhead" id="listHead">
+          <span class="c-id-h">账号</span>
+          <button type="button" class="c-qb th-sort" data-sort="qb"><span>Q币余额</span><i class="si"></i></button>
+          <button type="button" class="c-delta th-sort" data-sort="delta"><span>今日新增</span><i class="si"></i></button>
+          <button type="button" class="c-score th-sort" data-sort="score"><span>信用分</span><i class="si"></i></button>
+          <span class="c-white">黑白号</span><span class="c-level">信用档位</span><span class="c-status">状态</span><span class="c-time">最近更新</span><span class="c-ops-h">操作</span>
+        </div>
+        <div class="listbody" id="rows"></div>
+      </div>
+    </section>
+
+    <section class="empty" id="emptyState" hidden>
+      <svg width="112" height="112" viewBox="0 0 112 112" fill="none" aria-hidden="true">
+        <rect x="14" y="26" width="66" height="46" rx="8" stroke="var(--brand-line)" stroke-width="2"/><path d="M14 40h66" stroke="var(--brand-line)" stroke-width="2"/><circle cx="66" cy="34" r="3" fill="var(--brand)"/>
+        <rect x="52" y="52" width="46" height="34" rx="7" fill="var(--brand-soft)" stroke="var(--brand)" stroke-width="2"/><path d="M52 63h46M62 72h10" stroke="var(--brand)" stroke-width="2" stroke-linecap="round"/><path d="M30 84h18" stroke="var(--line-strong)" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <h3>还没有添加账号</h3>
+      <p>点击「扫码登录」，用手机 QQ 扫一次即可<br>一次扫码同步获取 Q币余额、游戏信用分、昵称头像与每日新增</p>
+      <button class="btn btn-primary" id="btnQrEmpty" style="height:34px"><svg><use href="#ic-qr"/></svg>扫码登录</button>
+    </section>
+  </div>
+
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <div class="layer" id="layer">
+    <div class="modal" id="mdQr" hidden style="min-width:560px">
+      <div class="m-head">
+        <div><h2>扫码登录</h2><div class="m-sub">用手机 QQ 扫一次码，自动获取 Q币余额、游戏信用分与头像昵称</div></div>
+        <button class="iconbtn m-x" aria-label="关闭"><svg><use href="#ic-x"/></svg></button>
+      </div>
+      <div class="m-body">
+        <div class="qr-wrap">
+          <div class="qr-left">
+            <div class="qr-box" id="qrImg"><div style="color:var(--fg-3);font-size:12.5px">正在获取二维码…</div></div>
+            <div class="qr-actions"><button class="btn btn-primary" id="btnQrRefresh"><svg><use href="#ic-rf"/></svg>刷新二维码</button></div>
+          </div>
+          <div class="qr-side">
+            <div class="steps" id="qrSteps">
+              <div class="step cur" data-step="1"><span class="n">1</span><b>获取登录二维码</b></div>
+              <div class="step" data-step="2"><span class="n">2</span><b>用手机 QQ 扫描</b></div>
+              <div class="step" data-step="3"><span class="n">3</span><b>在手机上确认授权</b></div>
+            </div>
+            <div class="qrst wait" id="qrStatusText">正在获取二维码…</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal modal-set" id="mdSet" hidden>
+      <div class="m-head">
+        <div><h2>偏好设置</h2><div class="m-sub">所有更改均即时生效并自动保存</div></div>
+        <button class="iconbtn m-x" aria-label="关闭"><svg><use href="#ic-x"/></svg></button>
+      </div>
+      <div class="m-body set-body">
+        <section class="set-card">
+          <div class="set-card-head"><span class="sc-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="6"/><circle cx="6" cy="6.2" r="1" fill="currentColor"/><circle cx="10" cy="6.2" r="1" fill="currentColor"/><circle cx="8" cy="10.2" r="1" fill="currentColor"/></svg></span><div><div class="sc-title">外观主题</div><div class="sc-desc">选择内置配色或自定义品牌主色</div></div></div>
+          <div class="theme-grid" id="paletteRow"></div>
+        </section>
+        <section class="set-card">
+          <div class="set-card-head"><span class="sc-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 4.5h10M3 8h10M3 11.5h10" stroke-linecap="round"/><circle cx="6" cy="4.5" r="1.4" fill="var(--bg-surface)"/><circle cx="10.5" cy="8" r="1.4" fill="var(--bg-surface)"/><circle cx="7.5" cy="11.5" r="1.4" fill="var(--bg-surface)"/></svg></span><div><div class="sc-title">常规与刷新</div><div class="sc-desc">平衡刷新速度与接口风控安全</div></div></div>
+          <div class="set-item"><div class="si-l"><div class="si-t">同时刷新并发数</div><div class="si-h">账号多可选标准或较快，网络不稳定建议选保守</div></div><div class="seg seg-conc" id="concSeg" role="radiogroup"><button type="button" data-conc="2">保守 · 2</button><button type="button" data-conc="3" class="on">标准 · 3</button><button type="button" data-conc="5">较快 · 5</button></div></div>
+          <div class="set-item"><div class="si-l"><div class="si-t">后台定时保活</div><div class="si-h">驻留托盘时按周期静默刷新有效账号，降低凭证长期不活跃失效概率</div></div><div class="seg seg-conc" id="keepaliveSeg" role="radiogroup"><button type="button" data-ka="0" class="on">关闭</button><button type="button" data-ka="12">12 小时</button><button type="button" data-ka="24">24 小时</button></div></div>
+          <div class="set-item"><div class="si-l"><div class="si-t">启动时自动刷新</div><div class="si-h">打开程序后自动更新全部账号数据</div></div><button class="sw" id="swAuto" role="switch" aria-checked="false" aria-label="启动时自动刷新"></button></div>
+          <div class="set-item"><div class="si-l"><div class="si-t">关闭时最小化到托盘</div><div class="si-h">点关闭按钮隐藏至右下角托盘，单击图标随时唤出</div></div><button class="sw on" id="swTray" role="switch" aria-checked="true" aria-label="关闭时最小化到托盘"></button></div>
+        </section>
+        <section class="set-card">
+          <div class="set-card-head"><span class="sc-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><ellipse cx="8" cy="4" rx="5.5" ry="2.2"/><path d="M2.5 4v8c0 1.2 2.5 2.2 5.5 2.2s5.5-1 5.5-2.2V4M2.5 8c0 1.2 2.5 2.2 5.5 2.2s5.5-1 5.5-2.2"/></svg></span><div><div class="sc-title">数据与备份</div><div class="sc-desc">所有账号凭证与历史记录仅保存在本机</div></div></div>
+          <div class="dir-bar"><code class="dir-path" id="dataDirText">加载中…</code><button class="btn btn-ghost" data-data-act="open" style="height:28px;font-size:12px">打开目录</button></div>
+          <div class="data-cards">
+            <button class="data-card" data-data-act="export"><span class="dc-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M8 2.5v7.5M5 7l3 3 3-3M2.5 11.5v1.2A1.3 1.3 0 003.8 14h8.4a1.3 1.3 0 001.3-1.3v-1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="dc-txt"><b>导出备份</b><small>存为 JSON 文件</small></span></button>
+            <button class="data-card" data-data-act="import"><span class="dc-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M8 10V2.5M5 5.5l3-3 3 3M2.5 11.5v1.2A1.3 1.3 0 003.8 14h8.4a1.3 1.3 0 001.3-1.3v-1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="dc-txt"><b>导入备份</b><small>合并恢复账号与历史</small></span></button>
+            <button class="data-card" data-data-act="clear"><span class="dc-ico"><svg><use href="#ic-del"/></svg></span><span class="dc-txt"><b>清空缓存</b><small>重拉头像与昵称</small></span></button>
+          </div>
+        </section>
+      </div>
+      <div class="m-foot"><button class="btn btn-quiet" id="btnSetReset" style="font-size:12.5px">恢复默认设置</button><span style="flex:1"></span><span class="set-hint">更改已自动保存</span></div>
+    </div>
+
+    <div class="modal" id="mdDetail" hidden style="min-width:660px"></div>
+  </div>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

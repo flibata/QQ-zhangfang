@@ -1,0 +1,18 @@
+[package]
+name = "qqwallet"
+version = "0.1.0"
+description = "QQ 钱包管家 · 桌面端（Tauri + 系统 WebView2）"
+edition = "2021"
+rust-version = "1.77"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon"] }
+qqwallet-core = { path = "../crates/core" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+rfd = "0.15"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+base64 = "0.22"

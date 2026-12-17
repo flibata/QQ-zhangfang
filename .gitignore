@@ -1,0 +1,19 @@
+# Rust / Tauri 构建产物与自动生成文件
+/target/
+/dist/
+/src-tauri/gen/schemas/
+**/*.rs.bk
+
+# 本地测试与隐私运行数据（严格禁止入库）
+/selftest_data/
+CAPTURE-FINDINGS.md
+TESTING.md
+build_test.bat
+*.bak*
+*.log
+*.log.old
+app.lock
+
+# 系统杂项
+.DS_Store
+Thumbs.db
