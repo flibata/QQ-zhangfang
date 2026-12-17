@@ -11,6 +11,7 @@ export const STATE = {
   config: {}, dataDir: '', today: '', busy: false, progressMax: 0,
   loginGen: 0, qrOpen: false, search: '', filter: 'all',
   sortBy: '', sortDir: 'desc', refreshingUid: '', lastProgressLabel: '',
+  selectedUid: '', selectedChart: null, selectedChartTotal: null, prevChartCollapsed: false,
   avatarGen: 0, avatarCache: new Map(),
 };
 

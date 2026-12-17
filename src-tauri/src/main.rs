@@ -43,7 +43,7 @@ fn main() {
     tauri::Builder::default()
         .manage(app_state)
         .invoke_handler(tauri::generate_handler![
-            commands::bootstrap, commands::account_detail, commands::query_all,
+            commands::bootstrap, commands::account_detail, commands::account_chart, commands::query_all,
             commands::query_one, commands::query_issues, commands::cancel_query,
             commands::remove_account, commands::update_account, commands::save_config,
             commands::open_data_dir, commands::clear_cache, commands::export_data,

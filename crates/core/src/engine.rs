@@ -419,6 +419,15 @@ impl Manager {
         })
     }
 
+    /// 单账号 `(每日新增曲线, 余额走势曲线)`（供单击选中账号查看专属走势）
+    pub fn account_chart_series(&self, uid: &str, limit: usize) -> (Vec<(String, i64)>, Vec<(String, i64)>) {
+        let mut totals = self.history_series(uid, "qb", limit + 1);
+        let mut deltas: Vec<(String, i64)> = totals.windows(2).map(|w| (w[1].0.clone(), w[1].1 - w[0].1)).collect();
+        if deltas.len() > limit { deltas.drain(0..deltas.len() - limit); }
+        if totals.len() > limit { totals.drain(0..totals.len() - limit); }
+        (deltas, totals)
+    }
+
     /// 单遍扫描同时产出 `(每日新增曲线, LOCF 总余额曲线)`，避免 bootstrap 扫描两次 history
     pub fn chart_series(&self, limit: usize) -> (Vec<(String, i64)>, Vec<(String, i64)>) {
         let uids: Vec<String> = read_ok(&self.accounts).iter().map(|a| a.uid.clone()).collect();

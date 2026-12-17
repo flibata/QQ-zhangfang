@@ -18,6 +18,53 @@ async function syncMaxIcon() {
   } catch {}
 }
 
+function setChartMode(mode) {
+  STATE.chartMode = mode;
+  $$('#chartSeg button').forEach(b => {
+    const on = b.dataset.mode === mode;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-selected', String(on));
+  });
+  $('#chartReadout')?.classList.remove('on');
+}
+
+function setChartCollapsed(collapsed) {
+  $('#chartCard')?.classList.toggle('collapsed', collapsed);
+  $('#btnChart')?.setAttribute('aria-expanded', String(!collapsed));
+  if ($('#btnChartTxt')) $('#btnChartTxt').textContent = collapsed ? '展开' : '收起';
+}
+
+function syncSelectedRowClass() {
+  $$('#rows .row').forEach(r => r.classList.toggle('selected', r.dataset.uid === STATE.selectedUid));
+}
+
+async function selectAccount(uid) {
+  if (STATE.selectedUid === uid) return clearSelection();
+  if (!STATE.selectedUid) STATE.prevChartCollapsed = !!$('#chartCard')?.classList.contains('collapsed');
+  STATE.selectedUid = uid;
+  syncSelectedRowClass();
+  setChartMode('total');
+  setChartCollapsed(false);
+  const r = await invoke('account_chart', { uid });
+  if (STATE.selectedUid !== uid) return;
+  STATE.selectedChart = r?.chart || [];
+  STATE.selectedChartTotal = r?.chartTotal || [];
+  renderChart();
+  animateChartIn();
+}
+
+function clearSelection() {
+  if (!STATE.selectedUid) return;
+  STATE.selectedUid = '';
+  STATE.selectedChart = null;
+  STATE.selectedChartTotal = null;
+  syncSelectedRowClass();
+  setChartMode('delta');
+  setChartCollapsed(STATE.prevChartCollapsed);
+  renderChart();
+  if (!STATE.prevChartCollapsed) animateChartIn();
+}
+
 async function refreshAll() {
   const scroller = $('#listScroll'), prevTop = scroller ? scroller.scrollTop : 0;
   const data = await invoke('bootstrap', {
@@ -30,6 +77,12 @@ async function refreshAll() {
     chart: data.chart || [], chartTotal: data.chartTotal || [],
     config: data.config || {}, dataDir: data.dataDir || '', today: data.today || '',
   });
+  if (STATE.selectedUid && !STATE.accounts.some(a => a.uid === STATE.selectedUid)) {
+    STATE.selectedUid = ''; STATE.selectedChart = null; STATE.selectedChartTotal = null; setChartMode('delta');
+  } else if (STATE.selectedUid) {
+    const r = await invoke('account_chart', { uid: STATE.selectedUid });
+    STATE.selectedChart = r?.chart || []; STATE.selectedChartTotal = r?.chartTotal || [];
+  }
   setTheme(STATE.config.palette || 'navy');
   renderKpis(); renderChart(); renderRows(); bindChartReadout();
   if (scroller && prevTop > 0) scroller.scrollTop = prevTop;
@@ -92,18 +145,24 @@ async function boot() {
   rows?.addEventListener('click', async e => {
     const qqEl = e.target.closest('.id-qq.copyable');
     if (qqEl?.dataset.copyQq) { e.stopPropagation(); return copyQq(qqEl.dataset.copyQq); }
-    const btn = e.target.closest('.iconbtn'), row = btn?.closest('.row');
-    if (!btn || !row) return;
-    e.stopPropagation();
-    const { uid } = row.dataset, { act } = btn.dataset;
-    if (act === 'refresh') doQueryOne(uid);
-    else if (act === 'relogin') startQrLogin();
-    else if (act === 'delete') {
-      const a = STATE.accounts.find(x => x.uid === uid) || {};
-      if (await confirmDialog('确认删除账号', `确定删除「${a.displayName || a.qq || ''}」吗？对应的历史快照与缓存也会一并删除，且不可恢复。`, '删除')) {
-        await invoke('remove_account', { uid }); await refreshAll(); toast('已删除账号', a.displayName || a.qq || '', 'ok');
+    const btn = e.target.closest('.iconbtn');
+    if (btn) {
+      const row = btn.closest('.row');
+      if (!row) return;
+      e.stopPropagation();
+      const { uid } = row.dataset, { act } = btn.dataset;
+      if (act === 'refresh') doQueryOne(uid);
+      else if (act === 'relogin') startQrLogin();
+      else if (act === 'delete') {
+        const a = STATE.accounts.find(x => x.uid === uid) || {};
+        if (await confirmDialog('确认删除账号', `确定删除「${a.displayName || a.qq || ''}」吗？对应的历史快照与缓存也会一并删除，且不可恢复。`, '删除')) {
+          await invoke('remove_account', { uid }); await refreshAll(); toast('已删除账号', a.displayName || a.qq || '', 'ok');
+        }
       }
+      return;
     }
+    const row = e.target.closest('.row');
+    if (row) selectAccount(row.dataset.uid);
   });
 
   // 搜索 / 筛选 / 排序
@@ -120,18 +179,16 @@ async function boot() {
   });
 
   // 图表切换与丝滑折叠
+  $('#chartSelected')?.addEventListener('click', clearSelection);
   $('#chartSeg')?.addEventListener('click', e => {
     const mode = e.target.closest('button[data-mode]')?.dataset.mode;
     if (!mode || mode === STATE.chartMode) return;
-    STATE.chartMode = mode;
-    $$('#chartSeg button').forEach(b => { const on = b.dataset.mode === mode; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
-    $('#chartReadout')?.classList.remove('on');
+    setChartMode(mode);
     renderChart(); animateChartIn();
   });
   $('#btnChart')?.addEventListener('click', () => {
-    const c = $('#chartCard').classList.toggle('collapsed');
-    $('#btnChart').setAttribute('aria-expanded', String(!c));
-    if ($('#btnChartTxt')) $('#btnChartTxt').textContent = c ? '展开' : '收起';
+    const c = !$('#chartCard').classList.contains('collapsed');
+    setChartCollapsed(c);
     if (!c) setTimeout(() => { renderChart(); animateChartIn(); }, 40);
   });
 

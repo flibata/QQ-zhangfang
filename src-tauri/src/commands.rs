@@ -93,6 +93,13 @@ pub fn account_detail(state: State<'_, AppState>, uid: String) -> Value {
 }
 
 #[tauri::command]
+pub fn account_chart(state: State<'_, AppState>, uid: String) -> Value {
+    let (c_delta, c_total) = state.mgr.account_chart_series(&uid, 30);
+    let to_pts = |v: Vec<(String, i64)>| v.into_iter().map(|(date, value)| ChartPointDto { date, value }).collect::<Vec<_>>();
+    json!({ "ok": true, "chart": to_pts(c_delta), "chartTotal": to_pts(c_total) })
+}
+
+#[tauri::command]
 pub fn query_all(app: AppHandle, state: State<'_, AppState>) -> Value {
     run_query(app, state.mgr.clone(), state.query_running.clone(), None, false)
 }

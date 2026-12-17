@@ -75,17 +75,29 @@ export function renderKpis() {
     : `最高 ${intFmt(s.maxScore)} · 最低 ${intFmt(s.minScore)}${s.haveScore ? ` · ${s.haveScore} 个有分` : ''}`;
 }
 
+function activeChartSeries() {
+  const isTotal = STATE.chartMode === 'total';
+  if (STATE.selectedUid) return (isTotal ? STATE.selectedChartTotal : STATE.selectedChart) || [];
+  return (isTotal ? STATE.chartTotal : STATE.chart) || [];
+}
+
 export function renderChart() {
+  const selEl = $('#chartSelected');
+  if (selEl) {
+    const acct = STATE.selectedUid ? STATE.accounts.find(a => a.uid === STATE.selectedUid) : null;
+    selEl.hidden = !acct;
+    if (acct) selEl.innerHTML = `当前：<b>${esc(acct.displayName)}</b><span>×</span>`;
+  }
   const svg = $('#chart');
   if (!svg || $('#chartCard')?.classList.contains('collapsed')) return;
   const W = svg.clientWidth || 1100, H = 130, isTotal = STATE.chartMode === 'total';
   if ($('#chartLegend')) {
     $('#chartLegend').innerHTML = isTotal
-      ? '<span><i style="background:var(--brand)"></i>总 Q币余额</span>'
+      ? `<span><i style="background:var(--brand)"></i>${STATE.selectedUid ? '该账号 Q币余额' : '总 Q币余额'}</span>`
       : '<span><i style="background:var(--chart-up)"></i>增加</span><span><i style="background:var(--chart-down)"></i>减少</span>';
   }
-  const src = isTotal ? STATE.chartTotal : STATE.chart;
-  const data = (src || []).map(p => [p.date.slice(5), (p.value || 0) / 100]);
+  const src = activeChartSeries();
+  const data = src.map(p => [p.date.slice(5), (p.value || 0) / 100]);
   svg.setAttribute('height', H);
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   if (!data.length) {
@@ -148,7 +160,7 @@ export function bindChartReadout() {
   const hit = e => {
     const c = e.target.closest('.col, .pt-col');
     if (!c) return;
-    const p = (STATE.chartMode === 'total' ? STATE.chartTotal : STATE.chart)?.[+c.dataset.i];
+    const p = activeChartSeries()[+c.dataset.i];
     if (!p) return;
     const isTotal = STATE.chartMode === 'total';
     const col = isTotal ? 'var(--fg-brand)' : p.value > 0 ? 'var(--fg-success)' : p.value < 0 ? 'var(--fg-danger)' : 'var(--fg-3)';
@@ -198,10 +210,11 @@ export function renderRows() {
     const ava = a.avatar ? `<img src="${a.avatar}" alt="">` : esc((a.nickname || a.remark || a.qq || 'Q').trim().slice(0, 1) || 'Q');
     const wb = whiteMeta(a.whiteStatus, a.whiteMsg), lvl = a.level || '—', exp = a.statusLevel === 'bad';
     const loading = STATE.busy && STATE.refreshingUid === a.uid ? ' row-loading' : '';
+    const sel = STATE.selectedUid === a.uid ? ' selected' : '';
     const op1 = exp
       ? `<button class="iconbtn" data-act="relogin" title="凭据已过期，点此重新扫码"${dis}><svg><use href="#ic-qr"/></svg></button>`
       : `<button class="iconbtn" data-act="refresh" title="刷新这个账号"${dis}><svg><use href="#ic-rf"/></svg></button>`;
-    return `<div class="row st-${a.statusLevel || 'idle'}${loading}" data-uid="${esc(a.uid)}" tabindex="0" title="${esc(a.displayName)} · 双击查看详情">
+    return `<div class="row st-${a.statusLevel || 'idle'}${loading}${sel}" data-uid="${esc(a.uid)}" tabindex="0" title="${esc(a.displayName)} · 单击看余额走势，双击看详情">
       <div class="c-id"><span class="ava" style="background:${a.avatar ? 'transparent' : AV[i % 5]}">${ava}</span>
         <span class="id-txt"><span class="id-name">${esc(a.displayName)}${a.remark && a.nickname ? `<span class="chip">${esc(a.nickname)}</span>` : ''}</span>
         <span class="id-qq num${a.qq ? ' copyable' : ''}" data-copy-qq="${esc(a.qq || '')}" title="${a.qq ? '点击复制 QQ 号' : ''}">QQ ${esc(a.qq || '--')}</span></span></div>
